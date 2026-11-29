@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b16">
+  <title>سامانه مدیریت املاک</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="صفحه اصلی">
+        <span class="brand-mark"><i></i><i></i><i></i></span>
+        <span><b>مدیریت املاک</b><small>PROPERTY NETWORK / CONTROL PANEL</small></span>
+      </a>
+      <div class="top-actions">
+        <button class="btn btn-ghost" id="backupBtn"><span class="btn-icon">⇧</span> بکاپ JSON</button>
+        <button class="btn btn-gold" id="restoreBtn"><span class="btn-icon">⇩</span> بازیابی</button>
+        <input type="file" id="restoreInput" accept=".json,application/json" hidden>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="pulse"></span> REAL ESTATE DATA NETWORK</div>
+          <h1>شبکه هوشمند <em>مدیریت املاک</em></h1>
+          <p>تمام فایل‌های ساختمانی و زمین، یک‌جا؛ مرتب، قابل جست‌وجو و همیشه همراه شما.</p>
+          <div class="hero-tags"><span>● ذخیره‌سازی محلی</span><span>◈ خروجی و ورودی JSON</span><span>⌁ مدیریت فایل‌ها</span></div>
+        </div>
+        <div class="network-visual" aria-hidden="true">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="network-lines"></div>
+          <span class="node node-main"><b>RE</b><small>NETWORK</small></span>
+          <span class="node node-one"></span><span class="node node-two"></span><span class="node node-three"></span>
+          <span class="node node-four"></span><span class="node node-five"></span>
+          <span class="network-label label-one">PROPERTY DATA</span><span class="network-label label-two">SECURE LOCAL</span>
+        </div>
+      </section>
+
+      <section class="stats-grid">
+        <article class="stat-card stat-blue"><div class="stat-top"><span>کل فایل‌های ثبت‌شده</span><span class="stat-symbol">⌘</span></div><strong id="totalCount">۰</strong><small>مجموع ساختمان و قطعه زمین</small><div class="stat-line"></div></article>
+        <article class="stat-card"><div class="stat-top"><span>ساختمان‌ها</span><span class="stat-symbol blue">▦</span></div><strong id="buildingCount">۰</strong><small>فایل‌های ساختمانی</small><div class="stat-line"></div></article>
+        <article class="stat-card stat-gold"><div class="stat-top"><span>قطعات زمین</span><span class="stat-symbol gold">◇</span></div><strong id="landCount">۰</strong><small>فایل‌های زمین</small><div class="stat-line"></div></article>
+      </section>
+
+      <section class="workspace">
+        <div class="section-heading">
+          <div><div class="eyebrow">DATABASE EXPLORER</div><h2>فایل‌های املاک</h2></div>
+          <div class="view-switch" role="tablist">
+            <button class="view-tab active" data-type="building" role="tab">ساختمان‌ها <span id="buildingTabCount">۰</span></button>
+            <button class="view-tab" data-type="land" role="tab">قطعات زمین <span id="landTabCount">۰</span></button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="جست‌وجو در نام، آدرس، منطقه، شماره تماس..."></label>
+          <label class="filter-select"><span>مرتب‌سازی</span><select id="sortSelect"></select></label>
+          <button class="filter-reset" id="resetFilters" title="پاک کردن جست‌وجو و فیلترها">↺</button>
+        </div>
+        <div class="filter-row" id="filterRow"></div>
+        <div class="results-meta"><span id="resultsLabel">۰ فایل پیدا شد</span><span class="live-indicator"><i></i> همگام با حافظه دستگاه</span></div>
+        <div class="cards-grid" id="cardsGrid"></div>
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-orbit"><span>＋</span></div><h3>هنوز فایلی ثبت نشده</h3><p>از دکمه شناور پایین صفحه برای ثبت اولین ملک استفاده کن.</p>
+        </div>
+      </section>
+    </main>
+    <footer><span>REAL ESTATE NETWORK</span><span>نسخه محلی · اطلاعات روی همین مرورگر ذخیره می‌شود</span></footer>
+  </div>
+
+  <button class="floating-add" id="addBtn" aria-label="افزودن فایل"><span>＋</span><small>ثبت فایل جدید</small></button>
+
+  <div class="modal-backdrop" id="typeModal" hidden>
+    <section class="modal type-modal">
+      <button class="modal-close" data-close="typeModal">×</button>
+      <div class="eyebrow">CREATE NEW RECORD</div><h2>چه نوع فایلی ثبت می‌کنی؟</h2><p class="modal-subtitle">نوع ملک را انتخاب کن تا فرم مخصوص آن باز شود.</p>
+      <div class="type-options">
+        <button class="type-option building-option" data-create="building"><span class="type-icon">▦</span><b>ساختمان</b><small>آپارتمان، خانه، ملک تجاری و...</small><span class="option-arrow">←</span></button>
+        <button class="type-option land-option" data-create="land"><span class="type-icon">◇</span><b>قطعه زمین</b><small>زمین، قطعه و فایل‌های بلوکی</small><span class="option-arrow">←</span></button>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="formModal" hidden>
+    <section class="modal form-modal">
+      <button class="modal-close" data-close="formModal">×</button>
+      <div class="eyebrow" id="formEyebrow">NEW PROPERTY RECORD</div><h2 id="formTitle">ثبت ساختمان</h2>
+      <form id="propertyForm">
+        <div class="form-grid" id="formFields"></div>
+        <div class="form-actions"><button type="button" class="btn btn-ghost" data-close="formModal">انصراف</button><button class="btn btn-primary" type="submit">ذخیره اطلاعات <span>←</span></button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="detailModal" hidden>
+    <section class="modal detail-modal">
+      <button class="modal-close" data-close="detailModal">×</button>
+      <div id="detailContent"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
