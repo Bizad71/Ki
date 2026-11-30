@@ -4,3 +4,46 @@
 @media(max-width:850px){.app-shell{padding:0 20px}.network-visual{width:270px;transform:scale(.88);transform-origin:center right;margin-left:-10px}.cards-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-grid{gap:9px}.stat-card{padding:14px}.stat-card strong{font-size:25px}}
 @media(max-width:600px){.app-shell{padding:0 14px}.topbar{height:72px}.brand-mark{width:33px;height:33px}.brand b{font-size:13px}.brand small{font-size:7px}.top-actions{gap:5px}.btn{padding:8px 9px;font-size:9px}.btn-icon{font-size:13px}.hero{min-height:245px;padding:27px 0 18px}.hero-copy{max-width:100%}.hero-copy p{max-width:90%;font-size:11px}.hero-tags{gap:9px;font-size:8px}.network-visual{position:absolute;left:-115px;top:0;opacity:.34;transform:scale(.72);pointer-events:none}.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 32px;gap:7px}.stat-card{min-height:105px;padding:11px 9px;border-radius:11px}.stat-top{font-size:8px}.stat-symbol{font-size:15px}.stat-card strong{font-size:22px}.stat-card small{font-size:7px}.section-heading{align-items:flex-start;flex-direction:column;gap:13px}.section-heading h2{font-size:19px}.view-switch{width:100%}.view-tab{flex:1;padding:8px 5px;font-size:10px}.toolbar{flex-wrap:wrap}.search-box{flex-basis:100%}.filter-select{flex:1;justify-content:space-between}.filter-select select{max-width:170px}.filter-reset{height:39px}.cards-grid{grid-template-columns:1fr;gap:10px}.property-card{padding:14px}.card-details{margin:12px 0}.results-meta{margin-top:15px}.live-indicator{font-size:8px}.type-options{grid-template-columns:1fr}.modal{padding:23px 17px}.form-grid{grid-template-columns:1fr;gap:11px}.field.full{grid-column:auto}.detail-grid{grid-template-columns:1fr 1fr}.detail-item.full{grid-column:1/-1}footer{font-size:7px;gap:10px}footer span:last-child{font-size:8px;text-align:left}.floating-add{bottom:15px}.toast{bottom:78px;max-width:calc(100% - 30px);white-space:normal;text-align:center}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* اصلاحات ظاهری و خوانایی */
+.hero-english{font:700 13px Arial,sans-serif;letter-spacing:5px;color:#d2b16b;margin-top:2px;text-shadow:0 0 15px rgba(210,177,107,.28)}
+.hero-copy p{font-size:15px}
+.hero-tags,.eyebrow,.live-indicator,footer{display:none!important}
+.network-label,.node-main small{display:none!important}
+.stats-grid .stat-card:nth-child(2) strong{color:var(--blue)}
+.stats-grid .stat-card:nth-child(2) .stat-symbol{color:var(--blue)}
+.stat-top{font-size:13px}
+.stat-card small{font-size:11px}
+.view-tab{font-size:12px}
+.view-tab span{font-size:11px}
+.search-box input,.filter-select,.filter-chip{font-size:12px}
+.filter-chip select{font-size:12px}
+.results-meta{font-size:12px}
+.card-kind,.card-status{font-size:11px}
+.card-person{font-size:12px}
+.card-detail small{font-size:10px}
+.card-detail b{font-size:12px}
+.card-price small,.card-foot{font-size:11px}
+.card-price b{font-size:14px}
+.field label{font-size:12px}
+.field input,.field select,.field textarea{font-size:13px}
+.field-hint{font-size:10px}
+.detail-sub{font-size:12px}
+.detail-item small{font-size:11px}
+.detail-item b,.detail-item a{font-size:13px}
+.btn{font-size:13px}
+.sort-reverse{width:42px;min-width:42px;border:1px solid rgba(100,157,220,.22);border-radius:10px;background:rgba(17,31,52,.85);color:#8bd5ff;font:700 23px Vazirmatn;cursor:pointer;transition:.2s}
+.sort-reverse:hover{border-color:var(--cyan);box-shadow:0 0 15px rgba(69,185,255,.18)}
+.sort-reverse.reversed{color:var(--gold);border-color:rgba(215,182,106,.5);transform:rotate(180deg)}
+.phone-link{color:#79ceff!important;text-decoration:none!important;direction:ltr;unicode-bidi:embed}
+.phone-link:hover{color:#d4f2ff!important;text-decoration:underline!important}
+@media(max-width:600px){
+  .hero-copy p{font-size:13px}
+  .stat-top{font-size:9px}
+  .stat-card small{font-size:8px}
+  .view-tab{font-size:11px}
+  .search-box input,.filter-select{font-size:11px}
+  .card-person{font-size:12px}
+  .field label{font-size:12px}
+  .field input,.field select,.field textarea{font-size:13px}
+}

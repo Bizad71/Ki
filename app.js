@@ -9,10 +9,12 @@
   let records = loadRecords();
   let activeType = "building";
   let editingId = null;
+  let sortReversed = false;
   let toastTimer;
 
   const buildingFields = [
     {name:"seller",label:"نام و نام خانوادگی فروشنده",placeholder:"نام فروشنده",type:"text",required:true,full:true},
+    {name:"phone",label:"شماره تماس",type:"tel",placeholder:"مثلاً 0912..."},
     {name:"area",label:"مساحت ملک (متر مربع)",type:"number",placeholder:"مثلاً ۲۵۰",min:0},
     {name:"length",label:"طول ملک (متر)",type:"number",placeholder:"طول",min:0},
     {name:"width",label:"عرض ملک (متر)",type:"number",placeholder:"عرض",min:0},
@@ -48,6 +50,7 @@
   function closeModal(id){$("#"+id).hidden=true;if(!$$(".modal-backdrop:not([hidden])").length)document.body.style.overflow="";}
   function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function safeUrl(raw){try{const u=new URL(raw);return ["http:","https:"].includes(u.protocol)?u.href:null;}catch{return null;}}
+  function normalizePhone(raw){return String(raw??"").replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[^\d+]/g,"");}
   function fieldValue(record,key){return record[key]??"";}
   function renderStats(){
     const b=records.filter(x=>x.type==="building").length,l=records.length-b;
@@ -59,10 +62,15 @@
     $("#searchInput").value="";renderSort();renderFilters();renderCards();
   }
   function renderSort(){
-    const opts=activeType==="building"?
-      [["new","جدیدترین"],["old","قدیمی‌ترین"],["priceAsc","قیمت: کم به زیاد"],["priceDesc","قیمت: زیاد به کم"],["areaAsc","متراژ: کم به زیاد"],["areaDesc","متراژ: زیاد به کم"],["floorsDesc","تعداد طبقات"]]:
-      [["new","جدیدترین"],["old","قدیمی‌ترین"],["dealAsc","مبلغ معامله: کم به زیاد"],["dealDesc","مبلغ معامله: زیاد به کم"],["lastAsc","قیمت آخر: کم به زیاد"],["lastDesc","قیمت آخر: زیاد به کم"],["areaAsc","متراژ: کم به زیاد"],["areaDesc","متراژ: زیاد به کم"]];
+    const opts=[["new","جدیدترین"],["price","قیمت"],["area","متراژ"]];
     $("#sortSelect").innerHTML=opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("");
+    sortReversed=false;updateSortButton();
+  }
+  function updateSortButton(){
+    const btn=$("#sortReverseBtn");
+    btn.classList.toggle("reversed",sortReversed);
+    btn.title=sortReversed?"نمایش ترتیب اصلی":"برعکس کردن ترتیب";
+    btn.setAttribute("aria-label",btn.title);
   }
   function renderFilters(){
     const row=$("#filterRow");
@@ -74,7 +82,7 @@
     row.addEventListener("change",renderCards);
     const textFilter=$("#regionFilter");if(textFilter)textFilter.addEventListener("input",renderCards);
   }
-  function searchable(r){return activeType==="building"?[r.seller,r.address,r.description,r.area,r.price,r.structure,r.deed].join(" ").toLowerCase():[r.person,r.phone,r.region,r.alley,r.plot,r.block,r.description].join(" ").toLowerCase();}
+  function searchable(r){return activeType==="building"?[r.seller,r.phone,r.address,r.description,r.area,r.price,r.structure,r.deed].join(" ").toLowerCase():[r.person,r.phone,r.region,r.alley,r.plot,r.block,r.description].join(" ").toLowerCase();}
   function getFiltered(){
     const q=$("#searchInput").value.trim().toLowerCase();
     let list=records.filter(r=>r.type===activeType);
@@ -89,15 +97,12 @@
     const sort=$("#sortSelect").value;
     const numeric=(a,b,k)=>((Number(a[k])||0)-(Number(b[k])||0));
     list.sort((a,b)=>{
-      switch(sort){
-        case"old":return new Date(a.createdAt)-new Date(b.createdAt);
-        case"priceAsc":return numeric(a,b,"price");case"priceDesc":return numeric(b,a,"price");
-        case"dealAsc":return numeric(a,b,"dealAmount");case"dealDesc":return numeric(b,a,"dealAmount");
-        case"lastAsc":return numeric(a,b,"lastPrice");case"lastDesc":return numeric(b,a,"lastPrice");
-        case"areaAsc":return numeric(a,b,"area");case"areaDesc":return numeric(b,a,"area");
-        case"floorsDesc":return numeric(b,a,"floors");
-        default:return new Date(b.createdAt)-new Date(a.createdAt);
-      }
+      let result=0;
+      if(sort==="price") result=(activeType==="building"?(Number(a.price)||0)-(Number(b.price)||0):((Number(a.lastPrice)||Number(a.dealAmount)||0)-(Number(b.lastPrice)||Number(b.dealAmount)||0)));
+      else if(sort==="area") result=numeric(a,b,"area");
+      else result=new Date(a.createdAt||0)-new Date(b.createdAt||0);
+      // ترتیب پیش‌فرض: جدیدترین، گران‌ترین و متراژ بیشتر در ابتدا
+      return sortReversed?result:-result;
     });
     return list;
   }
@@ -118,8 +123,10 @@
       <h3 class="card-name" title="${escapeHtml(title)}">${escapeHtml(title)}</h3><div class="card-person">${escapeHtml(person||"نام ثبت نشده")}</div>
       <div class="card-details">${details.map(d=>`<div class="card-detail"><small>${d[0]}</small><b>${escapeHtml(d[1])}</b></div>`).join("")}</div>
       <div class="card-price"><small>${isB?"قیمت کل":"قیمت آخر / معامله"}</small><b>${escapeHtml(price)}</b></div>
-      <div class="card-foot"><span>${isB?(r.structure==="full"?"تمام شناژ":r.structure==="semi"?"نیمه اسکلت":"نوع سازه نامشخص"):(r.phone?"☎ "+escapeHtml(r.phone):"بدون شماره تماس")}</span><span>مشاهده جزئیات ←</span></div>`;
-      card.addEventListener("click",()=>showDetails(r.id));grid.appendChild(card);
+      <div class="card-foot"><span>${isB?(r.phone?`<a class="phone-link" href="tel:${escapeHtml(normalizePhone(r.phone))}">☎ ${escapeHtml(r.phone)}</a>`:(r.structure==="full"?"تمام شناژ":r.structure==="semi"?"نیمه اسکلت":"نوع سازه نامشخص")):(r.phone?`<a class="phone-link" href="tel:${escapeHtml(normalizePhone(r.phone))}">☎ ${escapeHtml(r.phone)}</a>`:"بدون شماره تماس")}</span><span>مشاهده جزئیات ←</span></div>`;
+      card.addEventListener("click",()=>showDetails(r.id));
+      card.querySelectorAll(".phone-link").forEach(a=>a.addEventListener("click",e=>e.stopPropagation()));
+      grid.appendChild(card);
     });
   }
   function renderForm(type,record=null){
@@ -140,7 +147,7 @@
     const r=records.find(x=>x.id===id);if(!r)return;
     const isB=r.type==="building";
     const fields=isB?[
-      ["نام فروشنده",r.seller],["مساحت ملک",r.area?`${fa(r.area)} متر مربع`:""],["ابعاد",r.length||r.width?`${r.length||"—"} × ${r.width||"—"} متر`:""],["مساحت زیربنا",r.builtArea?`${fa(r.builtArea)} متر مربع`:""],["نوع سازه",r.structure==="full"?"تمام شناژ":r.structure==="semi"?"نیمه اسکلت":""],["تعداد طبقات",r.floors],["وضعیت سند",r.deed==="yes"?"دارد":r.deed==="no"?"ندارد":""],["قیمت کل",money(r.price)],["آدرس دقیق",r.address,"full"],["توضیحات",r.description,"full"]
+      ["نام فروشنده",r.seller],["شماره تماس",r.phone,"phone"],["مساحت ملک",r.area?`${fa(r.area)} متر مربع`:""],["ابعاد",r.length||r.width?`${r.length||"—"} × ${r.width||"—"} متر`:""],["مساحت زیربنا",r.builtArea?`${fa(r.builtArea)} متر مربع`:""],["نوع سازه",r.structure==="full"?"تمام شناژ":r.structure==="semi"?"نیمه اسکلت":""],["تعداد طبقات",r.floors],["وضعیت سند",r.deed==="yes"?"دارد":r.deed==="no"?"ندارد":""],["قیمت کل",money(r.price)],["آدرس دقیق",r.address,"full"],["توضیحات",r.description,"full"]
     ]:[
       ["شماره قطعه",r.plot],["بلوک",r.block],["شماره تماس",r.phone,"phone"],["مبلغ مورد معامله",money(r.dealAmount)],["قیمت آخر",money(r.lastPrice)],["نام و نام خانوادگی",r.person],["متراژ ملک",r.area?`${fa(r.area)} متر مربع`:""],["منطقه مورد معامله",r.region],["اسم کوچه",r.alley],["توضیحات",r.description,"full"]
     ];
@@ -148,7 +155,7 @@
     const media=isB?(r.media||"").split(/\n|,/).map(x=>x.trim()).filter(Boolean):[];
     $("#detailContent").innerHTML=`<div class="eyebrow">${isB?"BUILDING RECORD":"LAND PARCEL RECORD"}</div><h2 class="detail-title">${escapeHtml(title)}</h2><div class="detail-sub">شناسه فایل: ${escapeHtml(r.id.slice(-8))}</div>
       <div class="detail-grid">${fields.filter(f=>f[1]!==undefined&&f[1]!==""&&f[1]!==null).map(f=>{
-        let val=escapeHtml(f[1]);if(f[2]==="phone"){const tel=String(f[1]).replace(/[^\d+]/g,"");val=`<a href="tel:${escapeHtml(tel)}">☎ ${escapeHtml(f[1])} · تماس</a>`;}
+        let val=escapeHtml(f[1]);if(f[2]==="phone"){const tel=normalizePhone(f[1]);val=`<a href="tel:${escapeHtml(tel)}">☎ ${escapeHtml(f[1])} · تماس</a>`;}
         return `<div class="detail-item ${f[2]==="full"?"full":""}"><small>${f[0]}</small><b>${val}</b></div>`;
       }).join("")}
       ${media.length?`<div class="detail-item full"><small>عکس‌ها و فیلم‌های ملک</small><div class="detail-actions">${media.map((u,i)=>{const link=safeUrl(u);return link?`<a class="btn btn-ghost" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">↗ مشاهده رسانه ${fa(i+1)}</a>`:`<span class="field-hint">لینک نامعتبر: ${escapeHtml(u)}</span>`;}).join("")}</div></div>`:""}</div>
@@ -193,7 +200,8 @@
   $$(".modal-backdrop").forEach(back=>back.addEventListener("click",e=>{if(e.target===back)closeModal(back.id);}));
   document.addEventListener("keydown",e=>{if(e.key==="Escape")$$(".modal-backdrop:not([hidden])").forEach(m=>closeModal(m.id));});
   $$(".view-tab").forEach(b=>b.addEventListener("click",()=>setActiveType(b.dataset.type)));
-  $("#searchInput").addEventListener("input",renderCards);$("#sortSelect").addEventListener("change",renderCards);
+  $("#searchInput").addEventListener("input",renderCards);$("#sortSelect").addEventListener("change",()=>{sortReversed=false;updateSortButton();renderCards();});
+  $("#sortReverseBtn").addEventListener("click",()=>{sortReversed=!sortReversed;updateSortButton();renderCards();});
   $("#resetFilters").addEventListener("click",()=>{$("#searchInput").value="";renderFilters();renderCards();});
   $("#backupBtn").addEventListener("click",backup);
   $("#restoreBtn").addEventListener("click",()=>$("#restoreInput").click());

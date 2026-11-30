@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#070b16">
-  <title>سامانه مدیریت املاک</title>
+  <title>املاک ایده‌آل | IDEAL</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -16,7 +16,7 @@
     <header class="topbar">
       <a class="brand" href="#" aria-label="صفحه اصلی">
         <span class="brand-mark"><i></i><i></i><i></i></span>
-        <span><b>مدیریت املاک</b><small>PROPERTY NETWORK / CONTROL PANEL</small></span>
+        <span><b>املاک ایده‌آل</b><small>IDEAL</small></span>
       </a>
       <div class="top-actions">
         <button class="btn btn-ghost" id="backupBtn"><span class="btn-icon">⇧</span> بکاپ JSON</button>
@@ -28,10 +28,9 @@
     <main>
       <section class="hero">
         <div class="hero-copy">
-          <div class="eyebrow"><span class="pulse"></span> REAL ESTATE DATA NETWORK</div>
-          <h1>شبکه هوشمند <em>مدیریت املاک</em></h1>
+          <h1>املاک <em>ایده‌آل</em></h1>
+          <div class="hero-english">IDEAL</div>
           <p>تمام فایل‌های ساختمانی و زمین، یک‌جا؛ مرتب، قابل جست‌وجو و همیشه همراه شما.</p>
-          <div class="hero-tags"><span>● ذخیره‌سازی محلی</span><span>◈ خروجی و ورودی JSON</span><span>⌁ مدیریت فایل‌ها</span></div>
         </div>
         <div class="network-visual" aria-hidden="true">
           <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
@@ -51,7 +50,7 @@
 
       <section class="workspace">
         <div class="section-heading">
-          <div><div class="eyebrow">DATABASE EXPLORER</div><h2>فایل‌های املاک</h2></div>
+          <div><h2>فایل‌های املاک</h2></div>
           <div class="view-switch" role="tablist">
             <button class="view-tab active" data-type="building" role="tab">ساختمان‌ها <span id="buildingTabCount">۰</span></button>
             <button class="view-tab" data-type="land" role="tab">قطعات زمین <span id="landTabCount">۰</span></button>
@@ -60,17 +59,18 @@
         <div class="toolbar">
           <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="جست‌وجو در نام، آدرس، منطقه، شماره تماس..."></label>
           <label class="filter-select"><span>مرتب‌سازی</span><select id="sortSelect"></select></label>
+          <button class="sort-reverse" id="sortReverseBtn" type="button" aria-label="برعکس کردن ترتیب مرتب‌سازی" title="برعکس کردن ترتیب">برعکس ↕</button>
           <button class="filter-reset" id="resetFilters" title="پاک کردن جست‌وجو و فیلترها">↺</button>
         </div>
         <div class="filter-row" id="filterRow"></div>
-        <div class="results-meta"><span id="resultsLabel">۰ فایل پیدا شد</span><span class="live-indicator"><i></i> همگام با حافظه دستگاه</span></div>
+        <div class="results-meta"><span id="resultsLabel">۰ فایل پیدا شد</span></div>
         <div class="cards-grid" id="cardsGrid"></div>
         <div class="empty-state" id="emptyState" hidden>
           <div class="empty-orbit"><span>＋</span></div><h3>هنوز فایلی ثبت نشده</h3><p>از دکمه شناور پایین صفحه برای ثبت اولین ملک استفاده کن.</p>
         </div>
       </section>
     </main>
-    <footer><span>REAL ESTATE NETWORK</span><span>نسخه محلی · اطلاعات روی همین مرورگر ذخیره می‌شود</span></footer>
+    
   </div>
 
   <button class="floating-add" id="addBtn" aria-label="افزودن فایل"><span>＋</span><small>ثبت فایل جدید</small></button>
