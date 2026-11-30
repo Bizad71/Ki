@@ -85,3 +85,6 @@
 }
 .card-unit-price{margin-top:6px;text-align:left;color:#8ea8c5;font-size:9px;font-variant-numeric:tabular-nums}
 .card-unit-price:before{content:"◈ ";color:var(--gold)}
+
+/* Transaction-specific fields and rental price display */
+.field[hidden]{display:none!important}.card-rent-prices{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid rgba(102,148,197,.13);padding-top:11px}.card-rent-prices>div{display:flex;flex-direction:column;gap:4px;background:rgba(7,14,26,.35);border:1px solid rgba(102,148,197,.11);border-radius:8px;padding:8px}.card-rent-prices small{font-size:9px;color:#7186a2}.card-rent-prices b{font-size:11px;color:var(--gold);overflow-wrap:anywhere}
